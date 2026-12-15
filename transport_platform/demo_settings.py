@@ -33,7 +33,7 @@ class DemoReadOnly:
             from core.models import CustomUser
             if not CustomUser.objects.filter(phone=phone, is_active=True, is_staff=False,
                     is_superuser=False, deleted_at__isnull=True,
-                    email__in=["customer@demo.example.invalid", "driver@demo.example.invalid"]).exists():
+                    email__in=["client@gmail.com", "chauffeur@gmail.com"]).exists():
                 return JsonResponse({"detail": "Compte de démonstration non autorisé."}, status=403)
             return self.get_response(request)
         import re
@@ -55,8 +55,8 @@ class DemoReadOnly:
             if not auth:
                 return JsonResponse({"detail": "Demo authentication required."}, status=401)
             user = auth[0]
-            customer = user.email == "customer@demo.example.invalid" and user.user_type == "customer"
-            driver = user.email == "driver@demo.example.invalid" and user.user_type == "driver"
+            customer = user.email == "client@gmail.com" and user.user_type == "customer"
+            driver = user.email == "chauffeur@gmail.com" and user.user_type == "driver"
             if user.is_staff or user.is_superuser or not user.is_active or user.deleted_at is not None:
                 return JsonResponse({"detail": "Forbidden."}, status=403)
             allowed = (create and customer) or (online and driver)
@@ -65,7 +65,7 @@ class DemoReadOnly:
                 from django.core.exceptions import ValidationError
                 try:
                     qs = Course.objects.filter(pk=pk, deleted_at__isnull=True,
-                        customer__user__email="customer@demo.example.invalid")
+                        customer__user__email="client@gmail.com")
                     if action == "accept" and driver:
                         allowed = qs.filter(driver__isnull=True, status="requested").exists()
                     elif action == "cancel" and customer:
