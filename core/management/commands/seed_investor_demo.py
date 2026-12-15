@@ -13,7 +13,14 @@ class Command(BaseCommand):
         if os.environ.get("DJANGO_SETTINGS_MODULE") != "transport_platform.demo_settings":
             raise CommandError("Demo settings required")
         def user(kind, label, phone):
-            u, new = CustomUser.objects.get_or_create(email=f"{kind}@demo.example.invalid",
+            email = {"admin": "admin@gmail.com", "customer": "client@gmail.com", "driver": "chauffeur@gmail.com"}[kind]
+            old = CustomUser.objects.filter(email=f"{kind}@demo.example.invalid", phone=phone).first()
+            if old:
+                if CustomUser.objects.filter(email=email).exclude(pk=old.pk).exists():
+                    raise CommandError("Demo email collision")
+                old.email = email
+                old.save(update_fields=["email"])
+            u, new = CustomUser.objects.get_or_create(email=email,
                 defaults=dict(phone=phone, first_name=label, last_name="Démo", user_type=kind,
                               is_staff=kind=="admin", phone_verified=True))
             password = os.environ.get({"admin": "DEMO_LOGIN_PASSWORD", "customer": "DEMO_CLIENT_PASSWORD", "driver": "DEMO_DRIVER_PASSWORD"}[kind])
