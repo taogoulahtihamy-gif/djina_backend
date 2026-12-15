@@ -933,6 +933,30 @@ class ComplaintViewSet(viewsets.ModelViewSet):
 # Notification (read-only + mark-read)
 # =====================================================
 class NotificationViewSet(viewsets.ReadOnlyModelViewSet):
+    @action(detail=False, methods=["get"], permission_classes=[IsAdminUser], url_path="admin-summary")
+    def admin_summary(self, request):
+        prefix = f"admin.{request.user.pk}.notifications."
+        settings = dict(Setting.objects.filter(deleted_at__isnull=True,
+            setting_name__startswith=prefix).values_list("setting_name", "value"))
+        categories = [
+            ("complaints", Complaint, "pending", "/admin/complaints"),
+            ("payments", Payment, "pending", "/admin/payments"),
+            ("documents", DriverDocument, "pending", "/admin/documents"),
+            ("courses", Course, "requested", "/admin/courses"),
+        ]
+        preferences = {}
+        items = []
+        for category, model, state, path in categories:
+            value = settings.get(prefix + category)
+            enabled = value is None or str(value).lower() == "true"
+            preferences[category] = enabled
+            if enabled:
+                count = model.objects.filter(deleted_at__isnull=True, status=state).count()
+                if count:
+                    items.append({"id": category, "type": category, "count": count, "path": path})
+        return Response({"total": sum(item["count"] for item in items),
+                         "items": items, "preferences": preferences})
+
     queryset = Notification.objects.filter(deleted_at__isnull=True)
     serializer_class = NotificationSerializer
     permission_classes = [IsAuthenticated]
