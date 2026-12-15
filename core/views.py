@@ -579,7 +579,10 @@ class DriverDocumentViewSet(viewsets.ModelViewSet):
 # =====================================================
 class CourseViewSet(viewsets.ModelViewSet):
     queryset = Course.objects.filter(deleted_at__isnull=True).select_related(
-        "customer", "customer__user", "driver", "driver__user", "vehicle"
+        "customer", "customer__user", "customer__user__driver_profile",
+        "driver", "driver__user", "driver__user__driver_profile",
+        "vehicle", "vehicle__driver", "vehicle__driver__user",
+        "vehicle__driver__user__driver_profile"
     )
     serializer_class = CourseSerializer
     permission_classes = [IsAuthenticated]
