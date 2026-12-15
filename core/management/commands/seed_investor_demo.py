@@ -16,8 +16,13 @@ class Command(BaseCommand):
             u, new = CustomUser.objects.get_or_create(email=f"{kind}@demo.example.invalid",
                 defaults=dict(phone=phone, first_name=label, last_name="Démo", user_type=kind,
                               is_staff=kind=="admin", phone_verified=True))
-            if new or kind == "admin":
-                u.set_password(os.environ["DEMO_LOGIN_PASSWORD"] if kind=="admin" else None)
+            password = os.environ.get({"admin": "DEMO_LOGIN_PASSWORD", "customer": "DEMO_CLIENT_PASSWORD", "driver": "DEMO_DRIVER_PASSWORD"}[kind])
+            if password:
+                if not u.check_password(password):
+                    u.set_password(password)
+                    u.save(update_fields=["password"])
+            elif new:
+                u.set_unusable_password()
                 u.save(update_fields=["password"])
             return u
         admin=user("admin", "Investisseur", "+000000000001")
