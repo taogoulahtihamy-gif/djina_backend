@@ -1,4 +1,7 @@
 import os
+from decimal import Decimal
+from core.models import WalletTransaction
+from core.services.wallet_service import get_or_create_driver_wallet, credit_wallet
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
@@ -21,6 +24,12 @@ class Command(BaseCommand):
         AdminProfile.objects.get_or_create(user=admin, defaults={"type_of":"simple"})
         client,_=Customer.objects.get_or_create(user=user("customer","Client","+000000000002"))
         driver,_=Driver.objects.get_or_create(user=user("driver","Chauffeur","+000000000003"))
+        wallet = get_or_create_driver_wallet(driver)
+        if not WalletTransaction.objects.filter(idempotency_key="investor-demo-initial-credit-v1").exists():
+            credit_wallet(wallet=wallet, amount=Decimal("50000.00"),
+                transaction_type=WalletTransaction.Type.ADJUSTMENT,
+                idempotency_key="investor-demo-initial-credit-v1",
+                metadata={"demo": True, "note": "Fictitious demonstration funds"})
         vehicle,_=Vehicle.objects.get_or_create(license_plate="DEMO-001", defaults={"type":"car","model":"Corolla","driver":driver})
         for tier,base,km,floor in [("economy",500,500,1000),("confort",750,650,1500),("confort_plus",1000,800,2000)]:
             Tariff.objects.get_or_create(service_tier=tier, defaults={"base_fare":base,"price_per_km":km,"min_price":floor})
