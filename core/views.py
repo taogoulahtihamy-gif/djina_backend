@@ -457,13 +457,13 @@ class AdminCreateViewSet(viewsets.GenericViewSet):
 # Profiles
 # =====================================================
 class CustomerViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = Customer.objects.filter(deleted_at__isnull=True).select_related("user")
+    queryset = Customer.objects.filter(deleted_at__isnull=True).select_related("user", "user__driver_profile")
     serializer_class = CustomerSerializer
     permission_classes = [IsAdminUser]
 
 
 class DriverViewSet(viewsets.ModelViewSet):
-    queryset = Driver.objects.filter(deleted_at__isnull=True).select_related("user")
+    queryset = Driver.objects.filter(deleted_at__isnull=True).select_related("user", "user__driver_profile")
     serializer_class = DriverSerializer
     permission_classes = [IsAdminUser]
 
@@ -491,7 +491,7 @@ class DriverViewSet(viewsets.ModelViewSet):
 # Vehicles
 # =====================================================
 class VehicleViewSet(viewsets.ModelViewSet):
-    queryset = Vehicle.objects.filter(deleted_at__isnull=True).select_related("driver", "driver__user")
+    queryset = Vehicle.objects.filter(deleted_at__isnull=True).select_related("driver", "driver__user", "driver__user__driver_profile")
     serializer_class = VehicleSerializer
     permission_classes = [IsAuthenticated]
 
@@ -885,7 +885,7 @@ class EvaluationViewSet(viewsets.ModelViewSet):
 # Complaint
 # =====================================================
 class ComplaintViewSet(viewsets.ModelViewSet):
-    queryset = Complaint.objects.filter(deleted_at__isnull=True).select_related("course", "customer", "customer__user")
+    queryset = Complaint.objects.filter(deleted_at__isnull=True).select_related("course", "customer", "customer__user", "resolved_by")
     serializer_class = ComplaintSerializer
     permission_classes = [IsAuthenticated]
 
