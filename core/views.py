@@ -804,7 +804,7 @@ class CourseViewSet(viewsets.ModelViewSet):
 # Payment
 # =====================================================
 class PaymentViewSet(viewsets.ModelViewSet):
-    queryset = Payment.objects.filter(deleted_at__isnull=True).select_related("course", "course__customer", "course__driver")
+    queryset = Payment.objects.filter(deleted_at__isnull=True)
     serializer_class = PaymentSerializer
     permission_classes = [IsAuthenticated]
 
